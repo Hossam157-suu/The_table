@@ -1,513 +1,364 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تحدي توقعات كأس العالم - دور الـ 32</title>
-    <style>
-        :root {
-            --primary: #1A365D;
-            --secondary: #2B6CB0;
-            --accent: #EBF8FF;
-            --success: #28a745;
-            --danger: #dc3545;
-            --text: #2d3748;
-            --gray-bg: #e2e8f0;
-            --gold: #ffd700;
-        }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f7fafc;
-            color: var(--text);
-            margin: 0;
-            padding: 20px;
-        }
-        .container { max-width: 1150px; margin: 0 auto; }
-        header {
-            text-align: center;
-            background: var(--primary);
-            color: white;
-            padding: 20px;
-            border-radius: 12px;
-            margin-bottom: 25px;
-        }
-        .rules-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 25px;
-            background: white;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        }
-        .rules-table th, .rules-table td {
-            padding: 12px 15px;
-            text-align: right;
-            border-bottom: 1px solid #edf2f7;
-        }
-        .rules-table th {
-            background-color: var(--secondary);
-            color: white;
-            font-weight: bold;
-        }
-        .rules-table tr:last-child td { border-bottom: none; }
-        .points-badge-rule {
-            background: var(--accent);
-            color: var(--secondary);
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-weight: bold;
-            font-size: 0.9rem;
-        }
-        .leaderboard {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
-            margin-bottom: 30px;
-        }
-        .card {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            text-align: center;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-            border: 1px solid #e2e8f0;
-            position: relative;
-            transition: all 0.3s ease;
-        }
-        .card.leader-card {
-            border: 2px solid var(--gold);
-            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.2);
-            background: linear-gradient(to bottom, #ffffff, #fffdf0);
-        }
-        .crown {
-            font-size: 2rem;
-            position: absolute;
-            top: -25px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: none;
-            animation: bounce 2s infinite;
-        }
-        .card.leader-card .crown { display: block; }
-        
-        @keyframes bounce {
-            0%, 100% { top: -25px; }
-            50% { top: -32px; }
-        }
+  <meta charset="UTF-8">
+  <!-- وسم أساسي لجعل الموقع متجاوباً مع الجوالات -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مولّد الجداول الدراسية - جامعة جازان</title>
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
-        .card h3 { margin: 10px 0 10px 0; color: var(--secondary); }
-        .card .points { font-size: 2rem; font-weight: bold; color: var(--primary); }
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --border-color: #334155;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --grid-bg: #090d16;
+      --cell-bg: #0d1322;
+      --cell-header: #162032;
+      --course-bg-opacity: 0.1;
+      --btn-bg: #3b82f6;
+      --btn-hover: #2563eb;
+    }
 
-        .match-row {
-            background: white;
-            border-radius: 10px;
-            padding: 15px;
-            margin-bottom: 15px;
-            border: 1px solid #e2e8f0;
-        }
-        .match-header {
-            font-weight: bold;
-            color: var(--primary);
-            border-bottom: 1px solid #edf2f7;
-            padding-bottom: 8px;
-            margin-bottom: 12px;
-            font-size: 1.05rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .status-btn {
-            padding: 6px 12px;
-            font-size: 0.8rem;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-            border: none;
-        }
-        .status-open { background-color: #e6fffa; color: var(--success); border: 1px solid var(--success); }
-        .status-closed { background-color: #fff5f5; color: var(--danger); border: 1px solid var(--danger); }
+    [data-theme="light"] {
+      --bg-color: #f8fafc;
+      --card-bg: #ffffff;
+      --border-color: #cbd5e1;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --grid-bg: #f1f5f9;
+      --cell-bg: #ffffff;
+      --cell-header: #e2e8f0;
+      --course-bg-opacity: 0.15;
+      --btn-bg: #2563eb;
+      --btn-hover: #1d4ed8;
+    }
 
-        .match-body {
-            display: grid;
-            grid-template-columns: 1.5fr 2fr;
-            gap: 15px;
-            align-items: center;
-        }
-        .real-result-section {
-            background: #f8fafc;
-            padding: 12px;
-            border-radius: 8px;
-            border: 1px dashed var(--secondary);
-            text-align: center;
-        }
-        .btn-confirm-result {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 6px 10px;
-            font-size: 0.8rem;
-            border-radius: 4px;
-            cursor: pointer;
-            margin-top: 8px;
-            width: 100%;
-            font-weight: bold;
-        }
-        .btn-confirm-result:hover { background: var(--secondary); }
-        
-        .predictions-section {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-        }
-        .user-predict-box {
-            background: var(--gray-bg);
-            border: 1px solid #cbd5e0;
-            padding: 10px;
-            border-radius: 8px;
-            text-align: center;
-            transition: all 0.3s ease;
-        }
-        .user-predict-box.active {
-            background: #fff;
-            border-color: var(--secondary);
-            box-shadow: 0 0 8px rgba(43, 108, 176, 0.2);
-        }
-        .user-predict-box.locked {
-            background: #edf2f7;
-            border-color: #a0aec0;
-            opacity: 0.85;
-        }
-        .user-predict-box h4 { margin: 0 0 8px 0; font-size: 0.95rem; }
-        .inputs-group {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 5px;
-        }
-        input[type="number"], input[type="password"] {
-            width: 45px;
-            text-align: center;
-            padding: 6px;
-            border: 1px solid #cbd5e0;
-            border-radius: 4px;
-            font-weight: bold;
-        }
-        input.secret-mode {
-            background-color: #cbd5e0;
-            color: #cbd5e0;
-            border: 1px solid #a0aec0;
-        }
-        select {
-            padding: 5px;
-            border-radius: 4px;
-            border: 1px solid #cbd5e0;
-            font-size: 0.8rem;
-            margin-top: 5px;
-            width: 100%;
-        }
-        .btn-toggle {
-            background: var(--secondary);
-            color: white;
-            border: none;
-            padding: 5px 10px;
-            font-size: 0.75rem;
-            border-radius: 4px;
-            cursor: pointer;
-            margin-top: 5px;
-            width: 100%;
-        }
-        .btn-toggle:disabled {
-            background: #a0aec0;
-            cursor: not-allowed;
-        }
-        .pts-badge {
-            margin-top: 8px;
-            display: inline-block;
-            font-size: 0.85rem;
-            background: #edf2f7;
-            padding: 2px 10px;
-            border-radius: 12px;
-            font-weight: bold;
-        }
-    </style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; transition: background-color 0.3s, color 0.3s; }
+    body { background-color: var(--bg-color); color: var(--text-main); margin: 0; padding: 15px; }
+    .container { max-width: 1300px; margin: auto; }
+
+    /* الهيدر والأزرار */
+    .header-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; }
+    .title-area h1 { margin: 0; font-size: 22px; }
+    .title-area p { margin: 5px 0 0; color: var(--text-sub); font-size: 14px; }
+    
+    .buttons-group { display: flex; gap: 10px; flex-wrap: wrap; }
+    .theme-btn {
+      background: var(--card-bg); color: var(--text-main);
+      border: 1px solid var(--border-color); padding: 10px 16px; border-radius: 6px;
+      cursor: pointer; font-weight: bold; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .theme-btn:hover { background: var(--border-color); }
+
+    /* منطقة الإدخال */
+    .input-box { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 15px; margin-bottom: 20px; }
+    textarea {
+      width: 100%; height: 100px; background: var(--grid-bg); border: 1px solid var(--border-color);
+      color: var(--text-main); border-radius: 6px; padding: 10px; font-size: 14px; resize: vertical; margin-bottom: 10px; text-align: left; direction: ltr;
+    }
+    button.primary-btn { background: var(--btn-bg); color: #fff; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    button.primary-btn:hover { background: var(--btn-hover); }
+
+    /* لوحة الألوان */
+    .color-panel {
+      display: none; background: var(--card-bg); border: 1px solid var(--border-color);
+      border-radius: 8px; padding: 15px; margin-bottom: 20px;
+    }
+    .color-panel h3 { margin: 0 0 15px 0; font-size: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+    .colors-grid { display: flex; flex-wrap: wrap; gap: 15px; }
+    .color-item { display: flex; align-items: center; gap: 8px; background: var(--grid-bg); padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border-color); flex: 1 1 auto; }
+    .color-item input[type="color"] { border: none; width: 30px; height: 30px; padding: 0; background: none; cursor: pointer; }
+    .color-item span { font-size: 13px; font-weight: bold; white-space: nowrap; }
+
+    /* تنبيه السحب للجوالات */
+    .scroll-hint { display: none; text-align: center; color: var(--text-sub); font-size: 12px; margin-bottom: 10px; font-weight: bold; }
+
+    /* شبكة الجدول */
+    .schedule-wrapper { 
+      overflow-x: auto; /* التمرير الأفقي للجوال */
+      background: var(--grid-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 15px; 
+      -webkit-overflow-scrolling: touch;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 90px repeat(8, minmax(135px, 1fr));
+      gap: 1px; background-color: var(--border-color); border: 1px solid var(--border-color); 
+      min-width: 1100px; /* ضمان عدم تداخل النصوص */
+    }
+    .cell { 
+      background-color: var(--cell-bg); 
+      min-height: 110px; 
+      display: flex; align-items: center; justify-content: center; padding: 6px; position: relative; 
+    }
+    .cell-header { background-color: var(--cell-header); color: var(--text-sub); font-size: 13px; font-weight: bold; min-height: 45px; }
+    .day-name { background-color: var(--cell-header); font-size: 14px; font-weight: bold; color: var(--text-main); }
+    
+    /* بطاقة المادة */
+    .course-card {
+      width: 100%; height: 100%; border-radius: 6px; border: 2px solid;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 6px; line-height: 1.4;
+    }
+    .c-name { font-size: 12px; font-weight: bold; margin-bottom: 3px; }
+    .c-type { font-size: 11px; margin-bottom: 2px; font-weight: bold; opacity: 0.9; }
+    .c-room { font-size: 11px; margin-top: 3px; font-weight: bold; }
+    .c-inst { font-size: 11px; margin-top: 4px; color: var(--text-sub); font-weight: bold; }
+
+    /* --- تحسينات الجوال (Media Queries) --- */
+    @media (max-width: 768px) {
+      .header-actions { flex-direction: column; align-items: flex-start; }
+      .buttons-group { width: 100%; display: flex; flex-direction: column; }
+      .theme-btn { width: 100%; }
+      button.primary-btn { width: 100%; }
+      .scroll-hint { display: block; } /* إظهار التلميح في الجوال */
+      .schedule-wrapper { padding: 10px; }
+    }
+  </style>
 </head>
 <body>
 
 <div class="container">
-    <header>
-        <h1>🏆 موقع تحدي توقعات دور الـ 32 🏆</h1>
-        <p>توقع بدقة، واجمع النقاط، وتصدر لوحة الصدارة بالتاج الذهبي</p>
-    </header>
-
-    <table class="rules-table">
-        <thead>
-            <tr>
-                <th>🎯 الحالة وتفاصيل التوقع الصحيح</th>
-                <th style="width: 150px; text-align: center;">📊 النقاط المستحقة</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>توقع المنتخب المتأهل الصحيح للدور القادم</td>
-                <td style="text-align: center;"><span class="points-badge-rule">+ 3 نقاط</span></td>
-            </tr>
-            <tr>
-                <td>توقع عدد الأهداف الصحيح للمنتخب (المتأهل)</td>
-                <td style="text-align: center;"><span class="points-badge-rule">+ نقطتين</span></td>
-            </tr>
-            <tr>
-                <td>توقع عدد الأهداف الصحيح للمنتخب (الخاسر)</td>
-                <td style="text-align: center;"><span class="points-badge-rule">+ نقطتين</span></td>
-            </tr>
-        </tbody>
-    </table>
-
-    <div class="leaderboard">
-        <div class="card" id="card-hosam">
-            <div class="crown">👑</div>
-            <h3>حسام</h3>
-            <div class="points" id="score-hosam">0</div>
-        </div>
-        <div class="card" id="card-rakan">
-            <div class="crown">👑</div>
-            <h3>راكان</h3>
-            <div class="points" id="score-rakan">0</div>
-        </div>
-        <div class="card" id="card-aziz">
-            <div class="crown">👑</div>
-            <h3>عبدالعزيز</h3>
-            <div class="points" id="score-aziz">0</div>
-        </div>
+  <div class="header-actions">
+    <div class="title-area">
+      <h1>مولّد الجداول الدراسية</h1>
+      <p id="statsDisplay">جامعة جازان • الصق الكود لاستخراج الجدول</p>
     </div>
+    
+    <div class="buttons-group">
+      <button class="theme-btn" onclick="toggleTheme()">تغيير المظهر 🌓</button>
+      <button id="downloadBtn" class="theme-btn" onclick="downloadImage()" style="display: none; background: var(--btn-bg); color: white; border-color: var(--btn-bg);">تحميل كصورة 📥</button>
+    </div>
+  </div>
 
-    <h2>⚽ مباريات دور الـ 32 والنتائج والتوقعات السرية</h2>
-    <div id="matches-container"></div>
+  <div class="input-box" id="inputSection">
+    <label style="display:block; margin-bottom:8px; font-weight:bold; font-size: 14px;">الصق كود HTML لصفحة المقررات المسجلة هنا:</label>
+    <textarea id="rawInput" placeholder="الصق هنا الكود المنسوخ من البانر..."></textarea>
+    <button class="primary-btn" onclick="processData()">توليد الجدول الآن</button>
+  </div>
+
+  <div class="color-panel" id="colorPanel">
+    <h3>تخصيص ألوان المواد</h3>
+    <div class="colors-grid" id="colorsGrid"></div>
+  </div>
+
+  <div class="scroll-hint" id="scrollHint">⬅️ اسحب يميناً ويساراً لرؤية باقي أوقات الجدول ➡️</div>
+
+  <div class="schedule-wrapper" id="captureWrapper">
+    <!-- الشبكة هي التي سيتم تصويرها لمنع القص في الجوال -->
+    <div class="grid" id="scheduleGrid"></div>
+  </div>
 </div>
 
 <script>
-    const participants = ['hosam', 'rakan', 'aziz'];
-    const passwords = { hosam: '2007', rakan: '0201', aziz: '7197' };
-    const adminPassword = '1517'; 
+  const DAYS = { 1: 'الأحد', 2: 'الإثنين', 3: 'الثلاثاء', 4: 'الأربعاء', 5: 'الخميس' };
+  const START_HOUR = 8; 
+  const END_HOUR = 16;  
+  const HOURS_LABELS = ['8 AM', '9 AM', '10 AM', '11 AM', '12 PM', '1 PM', '2 PM', '3 PM'];
+  
+  const PALETTE = ['#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#f97316', '#14b8a6'];
+  
+  let currentCourses = [];
+  let courseColors = {}; 
+
+  function toggleTheme() {
+    const body = document.documentElement;
+    if (body.getAttribute('data-theme') === 'light') {
+      body.setAttribute('data-theme', 'dark');
+    } else {
+      body.setAttribute('data-theme', 'light');
+    }
+  }
+
+  function downloadImage() {
+    // التقاط الصورة من الشبكة (Grid) مباشرة بدلاً من الحاوية لمنع مشكلة التمرير في الجوال
+    const captureGrid = document.getElementById('scheduleGrid');
     
-    let decryptedStatus = { hosam: false, rakan: false, aziz: false };
+    // حفظ اللون الافتراضي للخلفية لتطبيقه على الصورة
+    const currentBg = getComputedStyle(document.body).getPropertyValue('--grid-bg').trim() || '#090d16';
 
-    const staticTeams = {
-        1: { t1: "جنوب أفريقيا", t2: "كندا" },
-        2: { t1: "البرازيل", t2: "اليابان" },
-        3: { t1: "ألمانيا", t2: "باراغواي" },
-        4: { t1: "هولندا", t2: "المغرب" },
-        5: { t1: "ساحل العاج", t2: "النرويج" },
-        6: { t1: "فرنسا", t2: "السويد" },
-        7: { t1: "المكسيك", t2: "الأوروغواي" },
-        8: { t1: "إنجلترا", t2: "الكونغو الديمقراطية" },
-        9: { t1: "بلجيكا", t2: "السنغال" },
-        10: { t1: "أمريكا", t2: "البوسنة والهرسك" },
-        11: { t1: "إسبانيا", t2: "النمسا" },
-        12: { t1: "البرتغال", t2: "كرواتيا" },
-        13: { t1: "سويسرا", t2: "الجزائر" },
-        14: { t1: "أستراليا", t2: "مصر" },
-        15: { t1: "الأرجنتين", t2: "الرأس الأخضر" },
-        16: { t1: "كولومبيا", t2: "غانا" }
-    };
+    html2canvas(captureGrid, {
+      scale: 2, 
+      backgroundColor: currentBg,
+      // ضمان التقاط كامل العرض الحقيقي للجدول
+      width: captureGrid.scrollWidth,
+      height: captureGrid.scrollHeight
+    }).then(canvas => {
+      const link = document.createElement('a');
+      link.download = 'جدولي_الجامعي.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }).catch(err => {
+      console.error("حدث خطأ أثناء التقاط الصورة: ", err);
+      alert("حدث خطأ أثناء تحميل الصورة.");
+    });
+  }
 
-    let data = JSON.parse(localStorage.getItem('wc_secure_pro_v9_auto')) || {
-        matchStatus: {}, 
-        realResults: {},
-        predictions: { hosam: {}, rakan: {}, aziz: {} }
-    };
+  function parseTimeStr(timeStr) {
+    if(!timeStr) return 0;
+    const parts = timeStr.trim().split(' ');
+    if(parts.length < 2) return 0;
+    const time = parts[0];
+    const ampm = parts[1];
+    
+    let [h, m] = time.split(':').map(Number);
+    if (ampm === 'م' && h !== 12) h += 12;
+    if (ampm === 'ص' && h === 12) h = 0;
+    
+    return h + (m > 30 ? 1 : 0); 
+  }
 
-    function renderMatches() {
-        const container = document.getElementById('matches-container');
-        container.innerHTML = '';
+  function processData() {
+    const raw = document.getElementById('rawInput').value;
+    if (!raw.trim()) { alert('الرجاء إدخال الكود أولاً!'); return; }
 
-        for (let id = 1; id <= 16; id++) {
-            const currentTeams = staticTeams[id];
-            const rResult = data.realResults[id] || { g1: '', g2: '', qual: '' };
-            const isMatchClosed = data.matchStatus[id] === 'closed';
-            
-            // تحقق ما إذا كانت النتيجة الحقيقية تم إدخالها واعتمادها بالكامل
-            const isMatchFinished = rResult.g1 !== '' && rResult.g2 !== '' && rResult.qual !== '';
+    currentCourses = [];
+    courseColors = {};
 
-            let matchHTML = `
-                <div class="match-row">
-                    <div class="match-header">
-                        <span>🏟️ المباراة ${id}: ${currentTeams.t1} × ${currentTeams.t2}</span>
-                        <button class="status-btn ${isMatchClosed ? 'status-closed' : 'status-open'}" onclick="toggleMatchLock(${id})">
-                            ${isMatchClosed ? '🔒 مغلقة (اضغط للفتح)' : '🔓 متاحة (اضغط للقفل)'}
-                        </button>
-                    </div>
-                    <div class="match-body">
-                        <div class="real-result-section">
-                            <span style="font-size:0.82rem; font-weight:bold; color:var(--primary);">النتيجة الفعلية:</span>
-                            <div class="inputs-group" style="margin-top:5px;">
-                                <input type="number" min="0" id="real-m${id}-g1" value="${rResult.g1}" placeholder="أه">
-                                <span>×</span>
-                                <input type="number" min="0" id="real-m${id}-g2" value="${rResult.g2}" placeholder="أه">
-                            </div>
-                            <select id="real-m${id}-qual">
-                                <option value="">-- من تأهل؟ --</option>
-                                <option value="1" ${rResult.qual == '1' ? 'selected' : ''}>تأهل [${currentTeams.t1}]</option>
-                                <option value="2" ${rResult.qual == '2' ? 'selected' : ''}>تأهل [${currentTeams.t2}]</option>
-                            </select>
-                            <button class="btn-confirm-result" onclick="confirmAndCalculateSingle(${id})">✔️ تأكيد النتيجة والاحتساب فورا</button>
-                        </div>
-                        
-                        <div class="predictions-section">
-            `;
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(`<table>${raw}</table>`, 'text/html');
+    const rows = doc.querySelectorAll('tbody tr[class^="ROW"]');
 
-            participants.forEach(p => {
-                const pred = (data.predictions[p] && data.predictions[p][id]) || { g1: '', g2: '', qual: '' };
-                const pName = p === 'hosam' ? 'حسام' : p === 'rakan' ? 'راكان' : 'عبدالعزيز';
-                
-                // تظهر التوقعات علناً في حالتين: إما أن اللاعب قام بكشفها يدوياً برمز سري، أو أن المباراة انتهت واعتمد الأدمن نتيجتها
-                const isRevealed = (decryptedStatus[p] && !isMatchClosed) || isMatchFinished;
+    rows.forEach(row => {
+      const cols = row.querySelectorAll('td');
+      if (cols.length < 13) return;
 
-                matchHTML += `
-                    <div class="user-predict-box ${isRevealed ? 'active' : ''} ${isMatchClosed && !isMatchFinished ? 'locked' : ''}">
-                        <h4>${pName} ${isMatchClosed && !isMatchFinished ? '🔒' : (isMatchFinished ? '✅ علني' : '')}</h4>
-                        <div class="inputs-group">
-                            <input type="${isRevealed ? 'number' : 'password'}" min="0" id="pred-${p}-m${id}-g1" value="${pred.g1}" class="${isRevealed ? '' : 'secret-mode'}" ${isRevealed && !isMatchFinished ? '' : 'disabled'}>
-                            <span>-</span>
-                            <input type="${isRevealed ? 'number' : 'password'}" min="0" id="pred-${p}-m${id}-g2" value="${pred.g2}" class="${isRevealed ? '' : 'secret-mode'}" ${isRevealed && !isMatchFinished ? '' : 'disabled'}>
-                        </div>
-                        <select id="pred-${p}-m${id}-qual" ${isRevealed && !isMatchFinished ? '' : 'disabled'} style="${isRevealed ? '' : 'color:transparent; background:#cbd5e0;'}">
-                            <option value="">المتأهل؟</option>
-                            <option value="1" ${pred.qual == '1' ? 'selected' : ''}>${currentTeams.t1}</option>
-                            <option value="2" ${pred.qual == '2' ? 'selected' : ''}>${currentTeams.t2}</option>
-                        </select>
-                        <div>
-                            <button class="btn-toggle" onclick="toggleUserAccess('${p}')" ${isMatchClosed || isMatchFinished ? 'disabled' : ''}>
-                                ${isMatchFinished ? '📊 مباراة منتهية' : (isMatchClosed ? '🔒 مغلق' : (isRevealed ? '🔒 قفل وتأكيد' : `👁️ كشف/تعديل ${pName}`))}
-                            </button>
-                        </div>
-                        <div class="pts-badge" id="pts-${p}-m${id}">0 ن</div>
-                    </div>
-                `;
-            });
+      const courseName = cols[2].innerText.trim();
+      const activityType = cols[3].innerText.trim();
+      const crn = cols[4].innerText.trim();
+      const instructor = cols[12].innerText.trim();
+      
+      if (!courseColors[courseName]) {
+        const colorIndex = Object.keys(courseColors).length % PALETTE.length;
+        courseColors[courseName] = PALETTE[colorIndex];
+      }
 
-            matchHTML += `</div></div></div>`;
-            container.innerHTML += matchHTML;
-        }
-        calculateLiveScores();
-    }
+      const timeRows = cols[10].querySelectorAll('tr.dtr');
+      timeRows.forEach(tRow => {
+        const tCols = tRow.querySelectorAll('td');
+        if (tCols.length >= 3) {
+          const dayNum = tCols[0].innerText.trim();
+          const timeText = tCols[1].innerText.trim();
+          const roomText = tCols[2].innerText.trim();
 
-    function toggleMatchLock(id) {
-        let pass = prompt("أدخل الرقم السري الخاص بالأدمن لتغيير حالة قفل التوقعات:");
-        if (pass === adminPassword) {
-            data.matchStatus[id] = data.matchStatus[id] === 'closed' ? 'open' : 'closed';
-            localStorage.setItem('wc_secure_pro_v9_auto', JSON.stringify(data));
-            renderMatches();
-        } else {
-            alert("الرمز السري للأدمن خطأ!");
-        }
-    }
+          const dayName = DAYS[dayNum];
+          const timeParts = timeText.split('-');
+          if (timeParts.length === 2 && dayName) {
+            const startH = parseTimeStr(timeParts[0]);
+            const endH = parseTimeStr(timeParts[1]);
 
-    function toggleUserAccess(player) {
-        if (decryptedStatus[player]) {
-            for (let id = 1; id <= 16; id++) {
-                if(document.getElementById(`pred-${player}-m${id}-g1`) && data.matchStatus[id] !== 'closed') {
-                    data.predictions[player][id] = {
-                        g1: document.getElementById(`pred-${player}-m${id}-g1`).value,
-                        g2: document.getElementById(`pred-${player}-m${id}-g2`).value,
-                        qual: document.getElementById(`pred-${player}-m${id}-qual`).value
-                    };
-                }
+            if(startH > 0 && endH > 0) {
+              currentCourses.push({
+                name: courseName, type: activityType, crn: crn,
+                inst: instructor, room: roomText, day: dayName,
+                start: startH, end: Math.max(startH + 1, endH)
+              });
             }
-            decryptedStatus[player] = false;
-            localStorage.setItem('wc_secure_pro_v9_auto', JSON.stringify(data));
-            renderMatches();
-        } else {
-            let pass = prompt(`أدخل الرمز السري لتعديل توقعاتك يا ${player === 'hosam' ? 'حسام' : player === 'rakan' ? 'راكان' : 'عبدالعزيز'}:`);
-            if (pass === passwords[player]) {
-                decryptedStatus[player] = true;
-                renderMatches();
-            } else {
-                alert('الرمز السري خاطئ!');
-            }
+          }
         }
+      });
+    });
+
+    if (currentCourses.length === 0) {
+      alert("لم يتم العثور على مقررات صحيحة. تأكد من لصق كود الجدول كاملًا.");
+      return;
     }
 
-    function confirmAndCalculateSingle(id) {
-        data.realResults[id] = {
-            g1: document.getElementById(`real-m${id}-g1`).value,
-            g2: document.getElementById(`real-m${id}-g2`).value,
-            qual: document.getElementById(`real-m${id}-qual`).value
-        };
+    renderColorPanel();
+    renderGrid();
+    document.getElementById('downloadBtn').style.display = 'flex';
+  }
 
-        localStorage.setItem('wc_secure_pro_v9_auto', JSON.stringify(data));
-        renderMatches(); // يعيد بناء الواجهة ويكشف التوقعات فورياً للمباراة المؤكدة
-        alert(`🎉 تم الاعتماد الفوري وحفظ النتيجة، وحساب النقاط، وكشف توقعات الشباب للعلن!`);
+  function renderColorPanel() {
+    const panel = document.getElementById('colorPanel');
+    const grid = document.getElementById('colorsGrid');
+    grid.innerHTML = '';
+    
+    if (Object.keys(courseColors).length === 0) {
+      panel.style.display = 'none'; return;
     }
 
-    function calculateLiveScores() {
-        let totalScores = { hosam: 0, rakan: 0, aziz: 0 };
+    panel.style.display = 'block';
 
-        for (let id = 1; id <= 16; id++) {
-            const r1Str = data.realResults[id]?.g1;
-            const r2Str = data.realResults[id]?.g2;
-            const rQual = data.realResults[id]?.qual; 
+    Object.keys(courseColors).forEach(course => {
+      const div = document.createElement('div');
+      div.className = 'color-item';
+      
+      const input = document.createElement('input');
+      input.type = 'color';
+      input.value = courseColors[course];
+      input.onchange = (e) => {
+        courseColors[course] = e.target.value;
+        renderGrid();
+      };
 
-            if (r1Str !== '' && r2Str !== '' && r1Str !== undefined && r2Str !== undefined && rQual) {
-                const ri1 = parseInt(r1Str)||0;
-                const ri2 = parseInt(r2Str)||0;
-                
-                const realWinnerGoals = Math.max(ri1, ri2);
-                const realLoserGoals = Math.min(ri1, ri2);
+      const span = document.createElement('span');
+      span.innerText = course;
 
-                participants.forEach(p => {
-                    const p1Str = data.predictions[p][id]?.g1;
-                    const p2Str = data.predictions[p][id]?.g2;
-                    const pQual = data.predictions[p][id]?.qual;
+      div.appendChild(input);
+      div.appendChild(span);
+      grid.appendChild(div);
+    });
+  }
 
-                    if (p1Str !== '' && p2Str !== '' && p1Str !== undefined && p2Str !== undefined && pQual) {
-                        const pi1 = parseInt(p1Str)||0;
-                        const pi2 = parseInt(p2Str)||0;
-                        
-                        let pts = 0;
+  function renderGrid() {
+    const grid = document.getElementById('scheduleGrid');
+    grid.innerHTML = '';
 
-                        if (pQual === rQual) {
-                            pts += 3;
-                        }
+    grid.appendChild(createCell('', 'cell-header'));
+    HOURS_LABELS.forEach(h => grid.appendChild(createCell(h, 'cell-header')));
 
-                        const predWinnerGoals = Math.max(pi1, pi2);
-                        const predLoserGoals = Math.min(pi1, pi2);
+    const activeDays = new Set();
+    const dayNames = Object.values(DAYS);
 
-                        if (predWinnerGoals === realWinnerGoals) {
-                            pts += 2;
-                        }
+    dayNames.forEach(day => {
+      grid.appendChild(createCell(day, 'day-name'));
+      const dayCourses = currentCourses.filter(c => c.day === day);
+      if (dayCourses.length > 0) activeDays.add(day);
 
-                        if (predLoserGoals === realLoserGoals) {
-                            pts += 2;
-                        }
+      let currentHour = START_HOUR;
 
-                        totalScores[p] += pts;
-                        if(document.getElementById(`pts-${p}-m${id}`)) {
-                            document.getElementById(`pts-${p}-m${id}`).innerText = pts + " ن";
-                        }
-                    }
-                });
-            }
-        }
-
-        document.getElementById('score-hosam').innerText = totalScores.hosam;
-        document.getElementById('score-rakan').innerText = totalScores.rakan;
-        document.getElementById('score-aziz').innerText = totalScores.aziz;
-
-        let maxScore = Math.max(totalScores.hosam, totalScores.rakan, totalScores.aziz);
+      while (currentHour < END_HOUR) {
+        const match = dayCourses.find(c => c.start === currentHour);
         
-        participants.forEach(p => {
-            const card = document.getElementById(`card-${p}`);
-            if (totalScores[p] === maxScore && maxScore > 0) {
-                card.classList.add('leader-card');
-            } else {
-                card.classList.remove('leader-card');
-            }
-        });
-    }
+        if (match) {
+          let span = match.end - match.start;
+          if (currentHour + span > END_HOUR) span = END_HOUR - currentHour;
 
-    renderMatches();
+          const cardCell = document.createElement('div');
+          cardCell.className = 'cell';
+          cardCell.style.gridColumn = `span ${span}`;
+          
+          const color = courseColors[match.name];
+          
+          cardCell.innerHTML = `
+            <div class="course-card" style="border-color:${color}; background-color:${color}33; color: var(--text-main);">
+              <div class="c-name" style="color:${color}; filter: brightness(1.2);">${match.name}</div>
+              <div class="c-type">${match.type} - ${match.crn}</div>
+              <div class="c-room">${match.room}</div>
+              <div class="c-inst">${match.inst}</div>
+            </div>
+          `;
+          grid.appendChild(cardCell);
+          currentHour += span;
+        } else {
+          grid.appendChild(createCell('', 'cell'));
+          currentHour++;
+        }
+      }
+    });
+
+    document.getElementById('statsDisplay').innerText = `أيام الدوام: ${activeDays.size} • إجمالي المحاضرات: ${currentCourses.length}`;
+  }
+
+  function createCell(text, className) {
+    const div = document.createElement('div');
+    div.className = className;
+    div.innerText = text;
+    return div;
+  }
 </script>
-
 </body>
 </html>
