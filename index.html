@@ -2,9 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <!-- وسم أساسي لجعل الموقع متجاوباً مع الجوالات -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>مولّد الجداول الدراسية - جامعة جازان</title>
+  <title>انشاء الجدول الدراسي - جامعة جازان</title>
   
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
@@ -18,9 +17,11 @@
       --grid-bg: #090d16;
       --cell-bg: #0d1322;
       --cell-header: #162032;
-      --course-bg-opacity: 0.1;
       --btn-bg: #3b82f6;
       --btn-hover: #2563eb;
+      --frame-color: #475569;
+      --success-bg: #10b981;
+      --danger-bg: #ef4444;
     }
 
     [data-theme="light"] {
@@ -32,174 +33,370 @@
       --grid-bg: #f1f5f9;
       --cell-bg: #ffffff;
       --cell-header: #e2e8f0;
-      --course-bg-opacity: 0.15;
       --btn-bg: #2563eb;
       --btn-hover: #1d4ed8;
+      --frame-color: #94a3b8;
+      --success-bg: #059669;
+      --danger-bg: #dc2626;
     }
 
-    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; transition: background-color 0.3s, color 0.3s; }
-    body { background-color: var(--bg-color); color: var(--text-main); margin: 0; padding: 15px; }
-    .container { max-width: 1300px; margin: auto; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; transition: background-color 0.25s, color 0.25s, border-color 0.25s; }
+    body { background-color: var(--bg-color); color: var(--text-main); margin: 0; padding: 15px; display: flex; flex-direction: column; min-height: 100vh; }
+    .container { max-width: 1450px; margin: 0 auto; flex: 1; width: 100%; }
 
     /* الهيدر والأزرار */
-    .header-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; }
-    .title-area h1 { margin: 0; font-size: 22px; }
-    .title-area p { margin: 5px 0 0; color: var(--text-sub); font-size: 14px; }
+    .header-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 15px; }
+    .title-area h1 { margin: 0; font-size: 24px; }
+    .title-area p { margin: 6px 0 0; color: var(--text-sub); font-size: 14px; font-weight: 600; }
     
-    .buttons-group { display: flex; gap: 10px; flex-wrap: wrap; }
+    .buttons-group { display: flex; gap: 8px; flex-wrap: wrap; }
     .theme-btn {
       background: var(--card-bg); color: var(--text-main);
-      border: 1px solid var(--border-color); padding: 10px 16px; border-radius: 6px;
-      cursor: pointer; font-weight: bold; display: flex; align-items: center; justify-content: center; gap: 8px;
+      border: 1px solid var(--border-color); padding: 8px 14px; border-radius: 6px;
+      cursor: pointer; font-weight: bold; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .theme-btn:hover { background: var(--border-color); }
+    .btn-primary-action { background: var(--btn-bg); color: #fff; border-color: var(--btn-bg); }
+    .btn-primary-action:hover { background: var(--btn-hover); }
+    .btn-success-action { background: var(--success-bg); color: #fff; border-color: var(--success-bg); }
 
-    /* منطقة الإدخال */
-    .input-box { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 15px; margin-bottom: 20px; }
-    textarea {
-      width: 100%; height: 100px; background: var(--grid-bg); border: 1px solid var(--border-color);
-      color: var(--text-main); border-radius: 6px; padding: 10px; font-size: 14px; resize: vertical; margin-bottom: 10px; text-align: left; direction: ltr;
+    /* التبويبات الرئيسية */
+    .tabs-bar { display: flex; gap: 10px; margin-bottom: 15px; border-bottom: 2px solid var(--border-color); padding-bottom: 10px; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--card-bg); color: var(--text-sub); border: 1px solid var(--border-color);
+      padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px;
     }
-    button.primary-btn { background: var(--btn-bg); color: #fff; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    .tab-btn.active { background: var(--btn-bg); color: #fff; border-color: var(--btn-bg); }
+
+    /* الصناديق والمدخلات */
+    .panel-box { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 15px; margin-bottom: 18px; }
+    .panel-box h3 { margin: 0 0 12px 0; font-size: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    
+    textarea {
+      width: 100%; height: 95px; background: var(--grid-bg); border: 1px solid var(--border-color);
+      color: var(--text-main); border-radius: 6px; padding: 10px; font-size: 13px; resize: vertical; margin-bottom: 10px; text-align: left; direction: ltr;
+    }
+    button.primary-btn { background: var(--btn-bg); color: #fff; border: none; padding: 11px 22px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 14px; }
     button.primary-btn:hover { background: var(--btn-hover); }
 
-    /* لوحة الألوان */
-    .color-panel {
-      display: none; background: var(--card-bg); border: 1px solid var(--border-color);
-      border-radius: 8px; padding: 15px; margin-bottom: 20px;
+    /* اختيار المواد والفلاتر في مولد التسجيل */
+    .courses-select-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-bottom: 15px; }
+    .course-check-card {
+      background: var(--grid-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px 12px;
+      display: flex; align-items: flex-start; gap: 10px; cursor: pointer; user-select: none;
     }
-    .color-panel h3 { margin: 0 0 15px 0; font-size: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
-    .colors-grid { display: flex; flex-wrap: wrap; gap: 15px; }
-    .color-item { display: flex; align-items: center; gap: 8px; background: var(--grid-bg); padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border-color); flex: 1 1 auto; }
-    .color-item input[type="color"] { border: none; width: 30px; height: 30px; padding: 0; background: none; cursor: pointer; }
-    .color-item span { font-size: 13px; font-weight: bold; white-space: nowrap; }
+    .course-check-card.selected { border-color: var(--btn-bg); background: rgba(59, 130, 246, 0.14); }
+    .course-check-card input { margin-top: 4px; width: 17px; height: 17px; accent-color: var(--btn-bg); cursor: pointer; }
+    .cc-info { display: flex; flex-direction: column; gap: 3px; }
+    .cc-title { font-weight: bold; font-size: 13.5px; color: var(--text-main); }
+    .cc-meta { font-size: 12px; color: var(--text-sub); }
 
-    /* تنبيه السحب للجوالات */
-    .scroll-hint { display: none; text-align: center; color: var(--text-sub); font-size: 12px; margin-bottom: 10px; font-weight: bold; }
+    .filters-row { display: flex; flex-wrap: wrap; gap: 15px; align-items: flex-end; background: var(--grid-bg); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 12px; }
+    .filter-group { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 180px; }
+    .filter-group label { font-size: 12.5px; font-weight: bold; color: var(--text-sub); }
+    .filter-group select, .filter-group input {
+      background: var(--card-bg); color: var(--text-main); border: 1px solid var(--border-color);
+      padding: 8px 10px; border-radius: 6px; font-size: 13px; font-weight: bold;
+    }
 
-    /* شبكة الجدول */
+    /* نموذج الإضافة اليدوية */
+    .manual-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 10px; }
+    .manual-form-grid input, .manual-form-grid select {
+      background: var(--grid-bg); color: var(--text-main); border: 1px solid var(--border-color);
+      padding: 8px 10px; border-radius: 6px; font-size: 13px;
+    }
+
+    /* لوحة الألوان */
+    .colors-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+    .color-item { display: flex; align-items: center; gap: 8px; background: var(--grid-bg); padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border-color); }
+    .color-item input[type="color"] { border: none; width: 26px; height: 26px; padding: 0; background: none; cursor: pointer; }
+    .color-item span { font-size: 12.5px; font-weight: bold; }
+
+    /* بطاقة كل جدول في العرض الرأسي */
+    .schedules-feed { display: flex; flex-direction: column; gap: 28px; }
+    .schedule-block {
+      background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 15px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    }
+    .schedule-block.best-schedule { border: 2px solid var(--success-bg); }
+    
+    .schedule-block-header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border-color);
+    }
+    .sb-info { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .rank-badge { background: var(--btn-bg); color: #fff; padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; }
+    .rank-badge.top { background: var(--success-bg); }
+    .sb-stats { font-size: 13.5px; font-weight: bold; color: var(--text-main); }
+    .crn-box { font-size: 12.5px; color: var(--text-sub); background: var(--grid-bg); padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border-color); }
+    .sb-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* تنبيه التعارض */
+    .conflict-banner {
+      background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger-bg); color: #fca5a5;
+      padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; font-weight: bold; font-size: 13px;
+    }
+    [data-theme="light"] .conflict-banner { color: #b91c1c; }
+
+    .scroll-hint { display: none; text-align: center; color: var(--text-sub); font-size: 12px; margin-bottom: 8px; font-weight: bold; }
+
+    /* شبكة الجدول الديناميكية */
     .schedule-wrapper { 
-      overflow-x: auto; /* التمرير الأفقي للجوال */
-      background: var(--grid-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 15px; 
-      -webkit-overflow-scrolling: touch;
+      overflow-x: auto; background: var(--grid-bg); border-radius: 10px; padding: 12px; -webkit-overflow-scrolling: touch;
     }
     .grid {
       display: grid;
-      grid-template-columns: 90px repeat(8, minmax(135px, 1fr));
-      gap: 1px; background-color: var(--border-color); border: 1px solid var(--border-color); 
-      min-width: 1100px; /* ضمان عدم تداخل النصوص */
+      gap: 1px; background-color: var(--border-color); border: 3px solid var(--frame-color); 
+      border-radius: 10px; overflow: hidden; margin: 0 auto;
     }
     .cell { 
-      background-color: var(--cell-bg); 
-      min-height: 110px; 
-      display: flex; align-items: center; justify-content: center; padding: 6px; position: relative; 
+      background-color: var(--cell-bg); min-height: 108px; 
+      display: flex; flex-direction: column; gap: 4px; align-items: center; justify-content: center; padding: 5px; position: relative; 
     }
-    .cell-header { background-color: var(--cell-header); color: var(--text-sub); font-size: 13px; font-weight: bold; min-height: 45px; }
+    .cell-header { background-color: var(--cell-header); color: var(--text-sub); font-size: 12.5px; font-weight: bold; min-height: 42px; }
     .day-name { background-color: var(--cell-header); font-size: 14px; font-weight: bold; color: var(--text-main); }
     
-    /* بطاقة المادة */
     .course-card {
-      width: 100%; height: 100%; border-radius: 6px; border: 2px solid;
-      display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 6px; line-height: 1.4;
+      width: 100%; height: 100%; border-radius: 6px; border: 2px solid; position: relative;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 6px; line-height: 1.35;
     }
-    .c-name { font-size: 12px; font-weight: bold; margin-bottom: 3px; }
-    .c-type { font-size: 11px; margin-bottom: 2px; font-weight: bold; opacity: 0.9; }
-    .c-room { font-size: 11px; margin-top: 3px; font-weight: bold; }
-    .c-inst { font-size: 11px; margin-top: 4px; color: var(--text-sub); font-weight: bold; }
+    .course-card.conflict {
+      border-color: var(--danger-bg) !important;
+      border-style: dashed !important;
+      background-color: rgba(239, 68, 68, 0.22) !important;
+    }
+    .del-card-btn {
+      position: absolute; top: 3px; left: 4px; background: rgba(0,0,0,0.45); color: #fff;
+      border: none; border-radius: 4px; width: 18px; height: 18px; font-size: 11px; line-height: 1;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0.7;
+    }
+    .del-card-btn:hover { opacity: 1; background: var(--danger-bg); }
+    .c-name { font-size: 12px; font-weight: bold; margin-bottom: 2px; }
+    .c-type { font-size: 10.5px; margin-bottom: 2px; font-weight: bold; opacity: 0.9; }
+    .c-room { font-size: 11px; margin-top: 2px; font-weight: bold; }
+    .c-inst { font-size: 10.5px; margin-top: 2px; color: var(--text-sub); font-weight: bold; }
+    .c-time { 
+      font-size: 11px; font-weight: bold; margin-top: 4px; direction: rtl; unicode-bidi: isolate; 
+      white-space: nowrap; background: rgba(150, 150, 150, 0.16); padding: 2px 7px; border-radius: 4px;
+    }
 
-    /* --- تحسينات الجوال (Media Queries) --- */
+    .footer {
+      text-align: center; margin-top: 35px; padding: 18px 0; color: var(--text-sub);
+      font-size: 14px; font-weight: bold; border-top: 1px solid var(--border-color);
+    }
+    .footer span { color: var(--btn-bg); }
+
     @media (max-width: 768px) {
       .header-actions { flex-direction: column; align-items: flex-start; }
-      .buttons-group { width: 100%; display: flex; flex-direction: column; }
-      .theme-btn { width: 100%; }
+      .buttons-group { width: 100%; }
+      .theme-btn { flex: 1; }
       button.primary-btn { width: 100%; }
-      .scroll-hint { display: block; } /* إظهار التلميح في الجوال */
-      .schedule-wrapper { padding: 10px; }
+      .scroll-hint { display: block; }
+      .schedule-wrapper { padding: 8px; }
     }
   </style>
 </head>
 <body>
 
 <div class="container">
+  <!-- الهيدر -->
   <div class="header-actions">
     <div class="title-area">
-      <h1>مولّد الجداول الدراسية</h1>
-      <p id="statsDisplay">جامعة جازان • الصق الكود لاستخراج الجدول</p>
+      <h1>انشاء الجدول الدراسي</h1>
+      <p id="statsDisplay">جامعة جازان • اختر طريقة الإدخال بالأسفل</p>
     </div>
     
     <div class="buttons-group">
-      <button class="theme-btn" onclick="toggleTheme()">تغيير المظهر 🌓</button>
-      <button id="downloadBtn" class="theme-btn" onclick="downloadImage()" style="display: none; background: var(--btn-bg); color: white; border-color: var(--btn-bg);">تحميل كصورة 📥</button>
+      <button class="theme-btn" onclick="toggleManualBox()">➕ إضافة مادة يدوياً</button>
+      <button class="theme-btn" onclick="toggleTheme()">المظهر 🌓</button>
     </div>
   </div>
 
-  <div class="input-box" id="inputSection">
-    <label style="display:block; margin-bottom:8px; font-weight:bold; font-size: 14px;">الصق كود HTML لصفحة المقررات المسجلة هنا:</label>
-    <textarea id="rawInput" placeholder="الصق هنا الكود المنسوخ من البانر..."></textarea>
-    <button class="primary-btn" onclick="processData()">توليد الجدول الآن</button>
+  <!-- التبويبات -->
+  <div class="tabs-bar">
+    <button class="tab-btn active" id="tabGenBtn" onclick="switchTab('generator')">✨ بناء جدول للتسجيل (المقررات المطروحة)</button>
+    <button class="tab-btn" id="tabRegBtn" onclick="switchTab('registered')">📋 عرض جدولي الحالي (المقررات المسجلة)</button>
   </div>
 
-  <div class="color-panel" id="colorPanel">
+  <!-- القسم الأول: مولد جداول التسجيل من المقررات المطروحة -->
+  <div id="generatorSection" class="panel-box">
+    <h3>1. الصق كود صفحة "المقررات المطروحة وفق الخطة"</h3>
+    <textarea id="offeredInput" placeholder="انسخ كود HTML من صفحة المقررات المطروحة وفق الخطة والصقه هنا..."></textarea>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+      <button class="primary-btn" onclick="parseOfferedCourses()">استخراج المواد المطروحة 🔍</button>
+      <label style="font-size:13px; color:var(--text-sub); display:flex; align-items:center; gap:6px; cursor:pointer;">
+        <input type="checkbox" id="includeClosedChk"> تضمين الشعب المغلقة
+      </label>
+    </div>
+
+    <!-- خطوة 2: اختيار المواد والشروط -->
+    <div id="generatorControls" style="display:none; margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+        <strong style="font-size:15px;">2. حدد المواد التي ترغب بتسجيلها (مرتبة حسب المستوى):</strong>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button class="theme-btn" style="padding:4px 10px; font-size:12px;" onclick="toggleAllOffered(false)">إلغاء تحديد الكل</button>
+          <span id="selectedHoursBadge" style="background:var(--grid-bg); padding:4px 12px; border-radius:6px; border:1px solid var(--border-color); font-size:13px; font-weight:bold;">الساعات المختارة: 0</span>
+        </div>
+      </div>
+      
+      <div class="courses-select-grid" id="offeredCoursesChecklist"></div>
+
+      <div class="filters-row">
+        <div class="filter-group">
+          <label>أقصى ساعات بريك مسموحة بالأسبوع:</label>
+          <select id="maxBreaksFilter">
+            <option value="99">بدون حد (الكل)</option>
+            <option value="0">0 ساعات (بدون أي بريك)</option>
+            <option value="2">ساعتين كحد أقصى</option>
+            <option value="4">4 ساعات كحد أقصى</option>
+            <option value="6">6 ساعات كحد أقصى</option>
+            <option value="8">8 ساعات كحد أقصى</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>أيام الأوف (الراحة) المطلوبة:</label>
+          <select id="minOffDaysFilter">
+            <option value="0">أي عدد أيام (حتى لو 5 أيام دوام)</option>
+            <option value="1">يوم أوف واحد على الأقل (4 أيام دوام أو أقل)</option>
+            <option value="2">يومين أوف على الأقل (3 أيام دوام أو أقل)</option>
+            <option value="3">3 أيام أوف على الأقل (يومين دوام أو أقل)</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>تفضيل الوقت اليومي:</label>
+          <select id="timePrefFilter">
+            <option value="balanced">الأقل بريكات ثم الأكثر أوف (الافتراضي)</option>
+            <option value="early">الخروج المبكر (تجنب المحاضرات المسائية)</option>
+            <option value="late">البداية المتأخرة (تجنب محاضرات 8 ص)</option>
+          </select>
+        </div>
+        <button class="primary-btn btn-success-action" onclick="generateAllCombinations()">توليد وترتيب الجداول ⚡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- القسم الثاني: عرض الجدول المسجل مسبقاً -->
+  <div id="registeredSection" class="panel-box" style="display:none;">
+    <h3>الصق كود HTML لصفحة "المقررات المسجلة"</h3>
+    <textarea id="rawInput" placeholder="الصق هنا كود جدول المقررات المسجلة من البانر..."></textarea>
+    <button class="primary-btn" onclick="processRegisteredData()">توليد الجدول الآن</button>
+  </div>
+
+  <!-- نموذج الإضافة اليدوية -->
+  <div id="manualAddBox" class="panel-box" style="display:none;">
+    <h3>
+      <span>إضافة محاضرة / شعبة يدوياً (لتجربة التعارضات)</span>
+      <button class="theme-btn" style="padding:4px 10px; font-size:12px;" onclick="toggleManualBox()">إغلاق ✖</button>
+    </h3>
+    <div class="manual-form-grid">
+      <input type="text" id="mName" placeholder="اسم المادة (مثال: شبكات 2)">
+      <select id="mType">
+        <option value="نظري">نظري</option>
+        <option value="عملي">عملي</option>
+      </select>
+      <input type="text" id="mCrn" placeholder="رقم الشعبة (اختياري)">
+      <input type="text" id="mRoom" placeholder="القاعة (مثال: F153)">
+      <select id="mDay">
+        <option value="الأحد">الأحد</option>
+        <option value="الإثنين">الإثنين</option>
+        <option value="الثلاثاء">الثلاثاء</option>
+        <option value="الأربعاء">الأربعاء</option>
+        <option value="الخميس">الخميس</option>
+      </select>
+      <select id="mStart">
+        <option value="8">من 8:00 ص</option>
+        <option value="9">من 9:00 ص</option>
+        <option value="10">من 10:00 ص</option>
+        <option value="11">من 11:00 ص</option>
+        <option value="12">من 12:00 م</option>
+        <option value="13">من 1:00 م</option>
+        <option value="14">من 2:00 م</option>
+        <option value="15">من 3:00 م</option>
+        <option value="16">من 4:00 م</option>
+        <option value="17">من 5:00 م</option>
+        <option value="18">من 6:00 م</option>
+        <option value="19">من 7:00 م</option>
+      </select>
+      <select id="mEnd">
+        <option value="9">إلى 9:00 ص</option>
+        <option value="10" selected>إلى 10:00 ص</option>
+        <option value="11">إلى 11:00 ص</option>
+        <option value="12">إلى 12:00 م</option>
+        <option value="13">إلى 1:00 م</option>
+        <option value="14">إلى 2:00 م</option>
+        <option value="15">إلى 3:00 م</option>
+        <option value="16">إلى 4:00 م</option>
+        <option value="17">إلى 5:00 م</option>
+        <option value="18">إلى 6:00 م</option>
+        <option value="19">إلى 7:00 م</option>
+        <option value="20">إلى 8:00 م</option>
+      </select>
+      <input type="number" id="mHrs" placeholder="الساعات المعتمدة (مثال: 3)" min="0" max="6" value="3">
+    </div>
+    <button class="primary-btn" onclick="addManualCourse()">إضافة للجدول ➕</button>
+  </div>
+
+  <!-- لوحة الألوان الموحدة لجميع الجداول -->
+  <div class="panel-box" id="colorPanel" style="display:none;">
     <h3>تخصيص ألوان المواد</h3>
     <div class="colors-grid" id="colorsGrid"></div>
   </div>
 
-  <div class="scroll-hint" id="scrollHint">⬅️ اسحب يميناً ويساراً لرؤية باقي أوقات الجدول ➡️</div>
+  <!-- حاوية الجداول المرتبة رأسياً -->
+  <div class="schedules-feed" id="schedulesFeed"></div>
 
-  <div class="schedule-wrapper" id="captureWrapper">
-    <!-- الشبكة هي التي سيتم تصويرها لمنع القص في الجوال -->
-    <div class="grid" id="scheduleGrid"></div>
+  <!-- زر تحميل المزيد من الجداول -->
+  <div id="loadMoreWrapper" style="display:none; text-align:center; margin-top:20px;">
+    <button class="primary-btn" onclick="loadMoreSchedules()">عرض المزيد من الجداول المقترحة ⬇️</button>
   </div>
+</div>
+
+<div class="footer">
+  تطوير وبرمجة الطالب: <span>حسام شربيني | eng.Hossam</span>
 </div>
 
 <script>
   const DAYS = { 1: 'الأحد', 2: 'الإثنين', 3: 'الثلاثاء', 4: 'الأربعاء', 5: 'الخميس' };
-  const START_HOUR = 8; 
-  const END_HOUR = 16;  
-  const HOURS_LABELS = ['8 AM', '9 AM', '10 AM', '11 AM', '12 PM', '1 PM', '2 PM', '3 PM'];
-  
-  const PALETTE = ['#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#f97316', '#14b8a6'];
-  
-  let currentCourses = [];
-  let courseColors = {}; 
+  const ABS_MIN_HOUR = 8;
+  const ABS_MAX_HOUR = 20;
+  const MIN_GRID_COLUMNS = 6;
+  const PALETTE = ['#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#f97316', '#14b8a6', '#6366f1', '#84cc16'];
+
+  let schedulesList = [];
+  let allGeneratedPool = [];
+  let visibleCount = 10;
+
+  let courseColors = {};
+  let courseCreditsMap = {};
+  let parsedSubjects = {};
+
+  function formatHourAxis(h) {
+    if (h === 12) return '12 PM';
+    if (h > 12) return `${h - 12} PM`;
+    return `${h} AM`;
+  }
+
+  function switchTab(tab) {
+    document.getElementById('tabGenBtn').classList.toggle('active', tab === 'generator');
+    document.getElementById('tabRegBtn').classList.toggle('active', tab === 'registered');
+    document.getElementById('generatorSection').style.display = tab === 'generator' ? 'block' : 'none';
+    document.getElementById('registeredSection').style.display = tab === 'registered' ? 'block' : 'none';
+  }
+
+  function toggleManualBox() {
+    const box = document.getElementById('manualAddBox');
+    box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  }
 
   function toggleTheme() {
     const body = document.documentElement;
-    if (body.getAttribute('data-theme') === 'light') {
-      body.setAttribute('data-theme', 'dark');
-    } else {
-      body.setAttribute('data-theme', 'light');
-    }
-  }
-
-  function downloadImage() {
-    // التقاط الصورة من الشبكة (Grid) مباشرة بدلاً من الحاوية لمنع مشكلة التمرير في الجوال
-    const captureGrid = document.getElementById('scheduleGrid');
-    
-    // حفظ اللون الافتراضي للخلفية لتطبيقه على الصورة
-    const currentBg = getComputedStyle(document.body).getPropertyValue('--grid-bg').trim() || '#090d16';
-
-    html2canvas(captureGrid, {
-      scale: 2, 
-      backgroundColor: currentBg,
-      // ضمان التقاط كامل العرض الحقيقي للجدول
-      width: captureGrid.scrollWidth,
-      height: captureGrid.scrollHeight
-    }).then(canvas => {
-      const link = document.createElement('a');
-      link.download = 'جدولي_الجامعي.png';
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-    }).catch(err => {
-      console.error("حدث خطأ أثناء التقاط الصورة: ", err);
-      alert("حدث خطأ أثناء تحميل الصورة.");
-    });
+    body.setAttribute('data-theme', body.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
   }
 
   function parseTimeStr(timeStr) {
-    if(!timeStr) return 0;
-    const parts = timeStr.trim().split(' ');
-    if(parts.length < 2) return 0;
+    if (!timeStr) return 0;
+    const parts = timeStr.trim().split(/\s+/);
+    if (parts.length < 2) return 0;
     const time = parts[0];
     const ampm = parts[1];
     
@@ -210,79 +407,572 @@
     return h + (m > 30 ? 1 : 0); 
   }
 
-  function processData() {
+  // ==========================================
+  // 1. تحليل كود صفحة "المقررات المطروحة وفق الخطة"
+  // ==========================================
+  function parseOfferedCourses() {
+    const raw = document.getElementById('offeredInput').value;
+    if (!raw.trim()) { alert('الرجاء لصق كود صفحة المقررات المطروحة أولاً!'); return; }
+
+    const includeClosed = document.getElementById('includeClosedChk').checked;
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(raw, 'text/html');
+    const rows = doc.querySelectorAll('.ocSRow');
+
+    if (rows.length === 0) {
+      alert('لم يتم العثور على مقررات مطروحة! تأكد من نسخ كود صفحة "المقررات المطروحة وفق الخطة" بشكل صحيح.');
+      return;
+    }
+
+    parsedSubjects = {};
+
+    rows.forEach(row => {
+      const code = row.querySelector('.ocCode')?.innerText.trim() || '';
+      const name = row.querySelector('.ocName')?.innerText.trim() || '';
+      const act = row.querySelector('.ocAct')?.innerText.trim() || 'نظري';
+      const crn = row.querySelector('.ocSec')?.innerText.trim() || '';
+      const hrsText = row.querySelector('.ocHrs')?.innerText.trim() || '';
+      const statusText = row.querySelector('[id$=":stT"]')?.innerText.trim() || 'مفتوحة';
+      const inst = row.querySelector('input[id$=":instructor"]')?.value.trim() || '';
+      const secData = row.querySelector('input[id$=":section"]')?.value.trim() || '';
+
+      if (!code || !name) return;
+
+      const isOpen = statusText.includes('مفتوحة') || row.querySelector('.ps.open') !== null;
+
+      if (!parsedSubjects[code]) {
+        parsedSubjects[code] = {
+          code: code,
+          name: name,
+          hours: hrsText ? parseInt(hrsText) : 3,
+          rawRows: []
+        };
+      } else if (hrsText) {
+        parsedSubjects[code].hours = parseInt(hrsText);
+      }
+
+      const meetings = [];
+      const segments = secData.split('@n');
+      segments.forEach(seg => {
+        const match = seg.match(/([\d\s]+)\s*@t\s*([^@]+?)\s*@r\s*(.+)/);
+        if (match) {
+          const daysNums = match[1].trim().split(/\s+/).filter(Boolean);
+          const timeRange = match[2].trim();
+          const room = match[3].trim();
+          const timeParts = timeRange.split('-');
+          if (timeParts.length === 2) {
+            const startH = parseTimeStr(timeParts[0]);
+            const endH = parseTimeStr(timeParts[1]);
+            daysNums.forEach(dNum => {
+              if (DAYS[dNum] && startH > 0 && endH > 0) {
+                meetings.push({
+                  name: name,
+                  code: code,
+                  type: act,
+                  crn: crn,
+                  inst: inst === 'لم يحدد من الكلية' ? '' : inst,
+                  room: room,
+                  day: DAYS[dNum],
+                  dayNum: parseInt(dNum),
+                  start: startH,
+                  end: Math.max(startH + 1, endH),
+                  timeLabel: timeRange
+                });
+              }
+            });
+          }
+        }
+      });
+
+      parsedSubjects[code].rawRows.push({
+        act, crn, isOpen, meetings
+      });
+    });
+
+    Object.values(parsedSubjects).forEach(subj => {
+      const theories = subj.rawRows.filter(r => r.act.includes('نظري'));
+      const labs = subj.rawRows.filter(r => !r.act.includes('نظري'));
+      subj.options = [];
+
+      if (theories.length > 0 && labs.length > 0) {
+        let pairedDirect = true;
+        for (let i = 0; i < subj.rawRows.length; i++) {
+          const item = subj.rawRows[i];
+          if (item.act.includes('نظري')) {
+            const nextItem = subj.rawRows[i + 1];
+            if (nextItem && !nextItem.act.includes('نظري')) {
+              if (includeClosed || (item.isOpen && nextItem.isOpen)) {
+                subj.options.push({
+                  crns: [item.crn, nextItem.crn],
+                  meetings: [...item.meetings, ...nextItem.meetings]
+                });
+              }
+              i++;
+            } else {
+              pairedDirect = false;
+            }
+          }
+        }
+        if (!pairedDirect && subj.options.length === 0) {
+          theories.forEach(t => {
+            if (!includeClosed && !t.isOpen) return;
+            labs.forEach(l => {
+              if (!includeClosed && !l.isOpen) return;
+              subj.options.push({
+                crns: [t.crn, l.crn],
+                meetings: [...t.meetings, ...l.meetings]
+              });
+            });
+          });
+        }
+      } else {
+        subj.rawRows.forEach(r => {
+          if (!includeClosed && !r.isOpen) return;
+          subj.options.push({
+            crns: [r.crn],
+            meetings: [...r.meetings]
+          });
+        });
+      }
+    });
+
+    renderOfferedChecklist();
+  }
+
+  // استخراج رقم المستوى/المقرر للترتيب التصاعدي (مثل 321 قبل 335 قبل 432 قبل 571)
+  function getCourseLevelScore(code) {
+    const numMatch = code.match(/^(\d{3})/);
+    if (numMatch) {
+      return parseInt(numMatch[1], 10);
+    }
+    // المقررات الاختيارية ذات الرموز النصية في البداية مثل "4اشبك" أو "ب ب4شبك"
+    const anyDigit = code.match(/(\d+)/);
+    return 9000 + (anyDigit ? parseInt(anyDigit[1], 10) : 999);
+  }
+
+  function renderOfferedChecklist() {
+    const container = document.getElementById('offeredCoursesChecklist');
+    container.innerHTML = '';
+    const subjectsList = Object.values(parsedSubjects);
+
+    if (subjectsList.length === 0) {
+      alert('لم يتم العثور على مواد صالحة.');
+      return;
+    }
+
+    // ترتيب المواد تصاعدياً حسب رقم المستوى
+    subjectsList.sort((a, b) => {
+      const scoreA = getCourseLevelScore(a.code);
+      const scoreB = getCourseLevelScore(b.code);
+      if (scoreA !== scoreB) return scoreA - scoreB;
+      return a.code.localeCompare(b.code, 'ar');
+    });
+
+    subjectsList.forEach(subj => {
+      const card = document.createElement('label');
+      card.className = 'course-check-card';
+      card.innerHTML = `
+        <input type="checkbox" value="${subj.code}" onchange="updateSelectedHours(this)">
+        <div class="cc-info">
+          <span class="cc-title">${subj.name}</span>
+          <span class="cc-meta">${subj.code} • ${subj.hours} ساعات • (${subj.options.length} خيارات متاحة)</span>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+
+    document.getElementById('generatorControls').style.display = 'block';
+    updateSelectedHours();
+  }
+
+  function toggleAllOffered(state) {
+    const boxes = document.querySelectorAll('#offeredCoursesChecklist input[type="checkbox"]');
+    boxes.forEach(cb => {
+      cb.checked = state;
+      cb.closest('.course-check-card').classList.toggle('selected', state);
+    });
+    updateSelectedHours();
+  }
+
+  function updateSelectedHours(checkboxEl) {
+    if (checkboxEl) {
+      checkboxEl.closest('.course-check-card').classList.toggle('selected', checkboxEl.checked);
+    }
+    const checkedBoxes = document.querySelectorAll('#offeredCoursesChecklist input:checked');
+    let totalHrs = 0;
+    checkedBoxes.forEach(cb => {
+      const subj = parsedSubjects[cb.value];
+      if (subj) totalHrs += subj.hours;
+    });
+    document.getElementById('selectedHoursBadge').innerText = `الساعات المختارة: ${totalHrs} ساعة (${checkedBoxes.length} مواد)`;
+  }
+
+  // ==========================================
+  // 2. خوارزمية توليد جميع الجداول بدون تعارض وترتيبها رأسياً
+  // ==========================================
+  function hasTimeOverlap(meetingsA, meetingsB) {
+    for (let a of meetingsA) {
+      for (let b of meetingsB) {
+        if (a.day === b.day) {
+          if (a.start < b.end && b.start < a.end) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function evaluateSchedule(meetings, totalHours) {
+    const activeDays = new Set();
+    const dayBlocks = {};
+
+    meetings.forEach(m => {
+      activeDays.add(m.day);
+      if (!dayBlocks[m.day]) dayBlocks[m.day] = [];
+      dayBlocks[m.day].push({ start: m.start, end: m.end });
+    });
+
+    let totalBreakHours = 0;
+    let maxEndHour = ABS_MIN_HOUR;
+    let minStartHour = ABS_MAX_HOUR;
+
+    Object.values(dayBlocks).forEach(blocks => {
+      blocks.sort((a, b) => a.start - b.start);
+      minStartHour = Math.min(minStartHour, blocks[0].start);
+      maxEndHour = Math.max(maxEndHour, blocks[blocks.length - 1].end);
+      for (let i = 1; i < blocks.length; i++) {
+        const gap = blocks[i].start - blocks[i - 1].end;
+        if (gap > 0) totalBreakHours += gap;
+      }
+    });
+
+    const workDaysCount = activeDays.size;
+    const offDaysCount = 5 - workDaysCount;
+
+    return {
+      workDays: workDaysCount,
+      offDays: offDaysCount,
+      breakHours: totalBreakHours,
+      totalHours: totalHours,
+      minStart: minStartHour,
+      maxEnd: maxEndHour
+    };
+  }
+
+  function generateAllCombinations() {
+    const checkedBoxes = Array.from(document.querySelectorAll('#offeredCoursesChecklist input:checked'));
+    if (checkedBoxes.length === 0) {
+      alert('اختر مادة واحدة على الأقل لتوليد الجدول!');
+      return;
+    }
+
+    const selectedSubjects = checkedBoxes.map(cb => parsedSubjects[cb.value]);
+    const emptySubj = selectedSubjects.find(s => s.options.length === 0);
+    if (emptySubj) {
+      alert(`المادة "${emptySubj.name}" لا تحتوي على شعب مفتوحة حالياً. جرب تفعيل خيار "تضمين الشعب المغلقة" أو ألغِ تحديدها.`);
+      return;
+    }
+
+    const maxBreaks = parseInt(document.getElementById('maxBreaksFilter').value);
+    const minOffDays = parseInt(document.getElementById('minOffDaysFilter').value);
+    const timePref = document.getElementById('timePrefFilter').value;
+
+    const totalHours = selectedSubjects.reduce((sum, s) => sum + s.hours, 0);
+    const results = [];
+    const MAX_RESULTS = 300;
+
+    function backtrack(idx, currentMeetings, currentCrns) {
+      if (results.length >= MAX_RESULTS) return;
+      if (idx === selectedSubjects.length) {
+        const metrics = evaluateSchedule(currentMeetings, totalHours);
+        if (metrics.breakHours <= maxBreaks && metrics.offDays >= minOffDays) {
+          results.push({
+            meetings: [...currentMeetings],
+            crns: [...currentCrns],
+            metrics: metrics
+          });
+        }
+        return;
+      }
+
+      const subj = selectedSubjects[idx];
+      for (let opt of subj.options) {
+        if (!hasTimeOverlap(currentMeetings, opt.meetings)) {
+          backtrack(
+            idx + 1,
+            [...currentMeetings, ...opt.meetings],
+            [...currentCrns, ...opt.crns]
+          );
+        }
+      }
+    }
+
+    backtrack(0, [], []);
+
+    if (results.length === 0) {
+      alert('لم يتم العثور على أي جدول يطابق هذه الشروط بدون تعارض! جرب زيادة عدد ساعات البريك المسموحة أو تقليل أيام الأوف المطلوبة.');
+      return;
+    }
+
+    results.sort((a, b) => {
+      if (timePref === 'early') {
+        if (a.metrics.maxEnd !== b.metrics.maxEnd) return a.metrics.maxEnd - b.metrics.maxEnd;
+      } else if (timePref === 'late') {
+        if (a.metrics.minStart !== b.metrics.minStart) return b.metrics.minStart - a.metrics.minStart;
+      }
+      if (a.metrics.breakHours !== b.metrics.breakHours) {
+        return a.metrics.breakHours - b.metrics.breakHours;
+      }
+      return b.metrics.offDays - a.metrics.offDays;
+    });
+
+    courseColors = {};
+    courseCreditsMap = {};
+    selectedSubjects.forEach((s, idx) => {
+      courseColors[s.name] = PALETTE[idx % PALETTE.length];
+      courseCreditsMap[s.name] = s.hours;
+    });
+
+    allGeneratedPool = results.map((item, idx) => ({
+      id: `gen-${idx}`,
+      badgeText: idx === 0 ? 'جدول #1 • الأفضل ترتيباً 🏆' : `جدول #${idx + 1} من ${results.length}`,
+      isBest: idx === 0,
+      crns: item.crns,
+      meetings: item.meetings.map(m => ({ ...m })),
+      totalCredits: totalHours
+    }));
+
+    visibleCount = 10;
+    schedulesList = allGeneratedPool.slice(0, visibleCount);
+
+    document.getElementById('statsDisplay').innerText =
+      `تم توليد ${results.length} جدول متوافق • إجمالي الساعات المختارة: ${totalHours} ساعة`;
+
+    renderColorPanel();
+    renderAllSchedulesFeed();
+    updateLoadMoreButton();
+  }
+
+  function loadMoreSchedules() {
+    visibleCount += 10;
+    schedulesList = allGeneratedPool.slice(0, visibleCount);
+    renderAllSchedulesFeed();
+    updateLoadMoreButton();
+  }
+
+  function updateLoadMoreButton() {
+    const wrapper = document.getElementById('loadMoreWrapper');
+    if (allGeneratedPool.length > visibleCount) {
+      wrapper.style.display = 'block';
+      wrapper.querySelector('button').innerText = `عرض المزيد (${allGeneratedPool.length - visibleCount} جدول متبقي) ⬇️`;
+    } else {
+      wrapper.style.display = 'none';
+    }
+  }
+
+  // ==========================================
+  // 3. تحليل كود "المقررات المسجلة"
+  // ==========================================
+  function processRegisteredData() {
     const raw = document.getElementById('rawInput').value;
     if (!raw.trim()) { alert('الرجاء إدخال الكود أولاً!'); return; }
 
-    currentCourses = [];
+    const extracted = [];
     courseColors = {};
+    courseCreditsMap = {};
 
     const parser = new DOMParser();
     const doc = parser.parseFromString(`<table>${raw}</table>`, 'text/html');
     const rows = doc.querySelectorAll('tbody tr[class^="ROW"]');
 
     rows.forEach(row => {
-      const cols = row.querySelectorAll('td');
+      const cols = Array.from(row.children);
       if (cols.length < 13) return;
 
       const courseName = cols[2].innerText.trim();
       const activityType = cols[3].innerText.trim();
       const crn = cols[4].innerText.trim();
-      const instructor = cols[12].innerText.trim();
+      const hrsVal = parseInt(cols[5]?.innerText.trim()) || 0;
+      let instructor = cols[12].innerText.trim();
+      
+      if (/[0-9]{1,2}:[0-9]{2}/.test(instructor)) instructor = '';
       
       if (!courseColors[courseName]) {
         const colorIndex = Object.keys(courseColors).length % PALETTE.length;
         courseColors[courseName] = PALETTE[colorIndex];
       }
+      if (hrsVal > 0) courseCreditsMap[courseName] = hrsVal;
 
-      const timeRows = cols[10].querySelectorAll('tr.dtr');
+      const timeOuterTd = cols[10];
+      if (!timeOuterTd) return;
+      
+      const timeRows = timeOuterTd.querySelectorAll('tr.dtr');
       timeRows.forEach(tRow => {
         const tCols = tRow.querySelectorAll('td');
         if (tCols.length >= 3) {
-          const dayNum = tCols[0].innerText.trim();
-          const timeText = tCols[1].innerText.trim();
-          const roomText = tCols[2].innerText.trim();
+          const rawDaysLines = tCols[0].innerText.trim().split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+          const timeLines = tCols[1].innerText.trim().split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+          const roomLines = tCols[2].innerText.trim().split(/\r?\n/).map(s => s.trim()).filter(Boolean);
 
-          const dayName = DAYS[dayNum];
-          const timeParts = timeText.split('-');
-          if (timeParts.length === 2 && dayName) {
-            const startH = parseTimeStr(timeParts[0]);
-            const endH = parseTimeStr(timeParts[1]);
+          const maxLines = Math.max(rawDaysLines.length, timeLines.length);
 
-            if(startH > 0 && endH > 0) {
-              currentCourses.push({
-                name: courseName, type: activityType, crn: crn,
-                inst: instructor, room: roomText, day: dayName,
-                start: startH, end: Math.max(startH + 1, endH)
-              });
+          for (let i = 0; i < maxLines; i++) {
+            const currentDaysText = rawDaysLines[i] || rawDaysLines[0]; 
+            const currentTimeText = timeLines[i] || timeLines[0];
+            const currentRoomText = roomLines[i] || roomLines[0] || 'قاعة غير محددة';
+
+            if (currentTimeText) {
+              const timeParts = currentTimeText.split('-');
+              if (timeParts.length === 2) {
+                const startH = parseTimeStr(timeParts[0]);
+                const endH = parseTimeStr(timeParts[1]);
+
+                if (startH > 0 && endH > 0) {
+                  const dayNumbers = currentDaysText.match(/\d+/g);
+                  if (dayNumbers) {
+                    dayNumbers.forEach(dayNum => {
+                      const dayName = DAYS[dayNum];
+                      if (dayName) {
+                        extracted.push({
+                          name: courseName, type: activityType, crn: crn,
+                          inst: instructor, room: currentRoomText, day: dayName,
+                          start: startH, end: Math.max(startH + 1, endH),
+                          timeLabel: currentTimeText.trim()
+                        });
+                      }
+                    });
+                  }
+                }
+              }
             }
           }
         }
       });
     });
 
-    if (currentCourses.length === 0) {
+    if (extracted.length === 0) {
       alert("لم يتم العثور على مقررات صحيحة. تأكد من لصق كود الجدول كاملًا.");
       return;
     }
 
+    const totalCredits = Object.values(courseCreditsMap).reduce((a, b) => a + b, 0);
+    const uniqueCrns = [...new Set(extracted.map(c => c.crn))];
+
+    allGeneratedPool = [];
+    schedulesList = [{
+      id: 'reg-0',
+      badgeText: 'جدولي المسجل حالياً 📋',
+      isBest: true,
+      crns: uniqueCrns,
+      meetings: extracted,
+      totalCredits: totalCredits
+    }];
+
+    document.getElementById('statsDisplay').innerText =
+      `جدولي المسجل • إجمالي الساعات المعتمدة: ${totalCredits || 'غير محدد'}`;
+
     renderColorPanel();
-    renderGrid();
-    document.getElementById('downloadBtn').style.display = 'flex';
+    renderAllSchedulesFeed();
+    updateLoadMoreButton();
   }
 
+  // ==========================================
+  // 4. الإضافة اليدوية والحذف وكشف التعارضات
+  // ==========================================
+  function addManualCourse() {
+    const name = document.getElementById('mName').value.trim();
+    const type = document.getElementById('mType').value;
+    const crn = document.getElementById('mCrn').value.trim() || 'يدوي';
+    const room = document.getElementById('mRoom').value.trim() || 'غير محدد';
+    const day = document.getElementById('mDay').value;
+    const start = parseInt(document.getElementById('mStart').value);
+    const end = parseInt(document.getElementById('mEnd').value);
+    const hrs = parseInt(document.getElementById('mHrs').value) || 0;
+
+    if (!name) { alert('أدخل اسم المادة أولاً!'); return; }
+    if (end <= start) { alert('وقت النهاية يجب أن يكون بعد وقت البداية!'); return; }
+
+    if (!courseColors[name]) {
+      courseColors[name] = PALETTE[Object.keys(courseColors).length % PALETTE.length];
+    }
+    if (hrs > 0 && !courseCreditsMap[name]) {
+      courseCreditsMap[name] = hrs;
+    }
+
+    const formatHourLabel = (h) => h === 12 ? '12:00 م' : (h > 12 ? `${h - 12}:00 م` : `${h}:00 ص`);
+    const newMeeting = {
+      name, type, crn, inst: '', room, day, start, end,
+      timeLabel: `${formatHourLabel(start)} - ${formatHourLabel(end)}`
+    };
+
+    if (schedulesList.length === 0) {
+      schedulesList.push({
+        id: 'manual-0',
+        badgeText: 'جدول مخصص ✏️',
+        isBest: true,
+        crns: [crn],
+        meetings: [newMeeting],
+        totalCredits: hrs
+      });
+    } else {
+      schedulesList[0].meetings.push(newMeeting);
+      if (!schedulesList[0].crns.includes(crn)) schedulesList[0].crns.push(crn);
+    }
+
+    renderColorPanel();
+    renderAllSchedulesFeed();
+  }
+
+  function removeCourseItem(schedIdx, meetingIdx) {
+    const sched = schedulesList[schedIdx];
+    if (!sched) return;
+    sched.meetings.splice(meetingIdx, 1);
+
+    const remainingNames = new Set();
+    schedulesList.forEach(s => s.meetings.forEach(m => remainingNames.add(m.name)));
+    Object.keys(courseColors).forEach(k => {
+      if (!remainingNames.has(k)) {
+        delete courseColors[k];
+        delete courseCreditsMap[k];
+      }
+    });
+
+    renderColorPanel();
+    renderAllSchedulesFeed();
+  }
+
+  function getScheduleConflicts(meetings) {
+    const conflictIndices = new Set();
+    const conflictMessages = [];
+
+    for (let i = 0; i < meetings.length; i++) {
+      for (let j = i + 1; j < meetings.length; j++) {
+        const a = meetings[i];
+        const b = meetings[j];
+        if (a.day === b.day && a.start < b.end && b.start < a.end) {
+          conflictIndices.add(i);
+          conflictIndices.add(j);
+          conflictMessages.push(`تعارض يوم ${a.day} بين "${a.name}" و "${b.name}"`);
+        }
+      }
+    }
+    return { conflictIndices, conflictMessages: [...new Set(conflictMessages)] };
+  }
+
+  // ==========================================
+  // 5. رسم لوحة الألوان وجميع الجداول رأسياً
+  // ==========================================
   function renderColorPanel() {
     const panel = document.getElementById('colorPanel');
     const grid = document.getElementById('colorsGrid');
     grid.innerHTML = '';
     
-    if (Object.keys(courseColors).length === 0) {
+    const keys = Object.keys(courseColors);
+    if (keys.length === 0) {
       panel.style.display = 'none'; return;
     }
 
     panel.style.display = 'block';
-
-    Object.keys(courseColors).forEach(course => {
+    keys.forEach(course => {
       const div = document.createElement('div');
       div.className = 'color-item';
       
@@ -291,7 +981,7 @@
       input.value = courseColors[course];
       input.onchange = (e) => {
         courseColors[course] = e.target.value;
-        renderGrid();
+        renderAllSchedulesFeed();
       };
 
       const span = document.createElement('span');
@@ -303,54 +993,144 @@
     });
   }
 
-  function renderGrid() {
-    const grid = document.getElementById('scheduleGrid');
-    grid.innerHTML = '';
+  function renderAllSchedulesFeed() {
+    const feed = document.getElementById('schedulesFeed');
+    feed.innerHTML = '';
 
-    grid.appendChild(createCell('', 'cell-header'));
-    HOURS_LABELS.forEach(h => grid.appendChild(createCell(h, 'cell-header')));
+    if (schedulesList.length === 0) {
+      feed.innerHTML = `
+        <div class="schedule-block">
+          <div class="schedule-block-header">
+            <div class="sb-info">
+              <span class="rank-badge">معاينة الجدول</span>
+              <span class="sb-stats" style="color:var(--text-sub);">الصق الكود بالأعلى أو أضف مادة يدوياً للبدء</span>
+            </div>
+          </div>
+          <div class="schedule-wrapper">
+            <div class="grid" id="emptyPreviewGrid"></div>
+          </div>
+        </div>
+      `;
+      buildGridDOM(document.getElementById('emptyPreviewGrid'), [], -1, new Set());
+      return;
+    }
 
-    const activeDays = new Set();
+    schedulesList.forEach((sched, sIdx) => {
+      const uniqueCourses = new Set(sched.meetings.map(c => c.name));
+      let credits = 0;
+      uniqueCourses.forEach(name => { credits += (courseCreditsMap[name] || 0); });
+
+      const metrics = evaluateSchedule(sched.meetings, credits);
+      const { conflictIndices, conflictMessages } = getScheduleConflicts(sched.meetings);
+
+      const block = document.createElement('div');
+      block.className = 'schedule-block' + (sched.isBest ? ' best-schedule' : '');
+
+      const creditsLabel = credits > 0 ? `الساعات: ${credits} • ` : '';
+      const crnsStr = sched.crns.filter(Boolean).join(' - ');
+
+      block.innerHTML = `
+        <div class="schedule-block-header">
+          <div class="sb-info">
+            <span class="rank-badge ${sched.isBest ? 'top' : ''}">${sched.badgeText}</span>
+            <span class="sb-stats">${creditsLabel}ساعات البريك: ${metrics.breakHours} • أيام الدوام: ${metrics.workDays} (أوف: ${metrics.offDays})</span>
+            ${crnsStr ? `<span class="crn-box">الشعب: ${crnsStr}</span>` : ''}
+          </div>
+          <div class="sb-actions">
+            ${crnsStr ? `<button class="theme-btn" onclick="copyScheduleCrns(${sIdx})">نسخ الشعب 📋</button>` : ''}
+            <button class="theme-btn" onclick="exportScheduleICS(${sIdx})">تصدير للتقويم 📅</button>
+            <button class="theme-btn btn-primary-action" onclick="downloadScheduleImage(${sIdx})">تحميل كصورة 📥</button>
+          </div>
+        </div>
+        ${conflictMessages.length > 0 ? `<div class="conflict-banner">⚠️ تنبيه تعارض: ${conflictMessages.join(' • ')}</div>` : ''}
+        <div class="scroll-hint">⬅️ اسحب يميناً ويساراً لرؤية باقي أوقات الجدول ➡️</div>
+        <div class="schedule-wrapper">
+          <div class="grid" id="grid-card-${sIdx}"></div>
+        </div>
+      `;
+
+      feed.appendChild(block);
+      const gridEl = document.getElementById(`grid-card-${sIdx}`);
+      buildGridDOM(gridEl, sched.meetings, sIdx, conflictIndices);
+    });
+  }
+
+  function buildGridDOM(gridEl, meetings, schedIdx, conflictSet) {
+    let dynamicStart = 8;
+    let dynamicEnd = 8 + MIN_GRID_COLUMNS;
+
+    if (meetings.length > 0) {
+      dynamicStart = Math.max(ABS_MIN_HOUR, Math.min(...meetings.map(c => c.start)));
+      dynamicEnd = Math.min(ABS_MAX_HOUR, Math.max(...meetings.map(c => c.end)));
+
+      if (dynamicEnd - dynamicStart < MIN_GRID_COLUMNS) {
+        dynamicEnd = dynamicStart + MIN_GRID_COLUMNS;
+        if (dynamicEnd > ABS_MAX_HOUR) {
+          dynamicEnd = ABS_MAX_HOUR;
+          dynamicStart = Math.max(ABS_MIN_HOUR, dynamicEnd - MIN_GRID_COLUMNS);
+        }
+      }
+    }
+
+    const totalCols = dynamicEnd - dynamicStart;
+    gridEl.style.gridTemplateColumns = `85px repeat(${totalCols}, minmax(130px, 1fr))`;
+    gridEl.style.minWidth = `${85 + totalCols * 130}px`;
+
+    gridEl.appendChild(createCell('', 'cell-header'));
+    for (let h = dynamicStart; h < dynamicEnd; h++) {
+      gridEl.appendChild(createCell(formatHourAxis(h), 'cell-header'));
+    }
+
     const dayNames = Object.values(DAYS);
 
     dayNames.forEach(day => {
-      grid.appendChild(createCell(day, 'day-name'));
-      const dayCourses = currentCourses.filter(c => c.day === day);
-      if (dayCourses.length > 0) activeDays.add(day);
+      gridEl.appendChild(createCell(day, 'day-name'));
+      const dayCourses = meetings
+        .map((c, idx) => ({ ...c, _idx: idx }))
+        .filter(c => c.day === day);
 
-      let currentHour = START_HOUR;
+      let currentHour = dynamicStart;
 
-      while (currentHour < END_HOUR) {
-        const match = dayCourses.find(c => c.start === currentHour);
+      while (currentHour < dynamicEnd) {
+        const matches = dayCourses.filter(c => c.start === currentHour);
         
-        if (match) {
-          let span = match.end - match.start;
-          if (currentHour + span > END_HOUR) span = END_HOUR - currentHour;
+        if (matches.length > 0) {
+          let maxEnd = Math.max(...matches.map(m => m.end));
+          let span = maxEnd - currentHour;
+          if (currentHour + span > dynamicEnd) span = dynamicEnd - currentHour;
 
           const cardCell = document.createElement('div');
           cardCell.className = 'cell';
           cardCell.style.gridColumn = `span ${span}`;
           
-          const color = courseColors[match.name];
-          
-          cardCell.innerHTML = `
-            <div class="course-card" style="border-color:${color}; background-color:${color}33; color: var(--text-main);">
+          matches.forEach(match => {
+            const color = courseColors[match.name] || '#3b82f6';
+            const isConflict = conflictSet.has(match._idx);
+
+            const card = document.createElement('div');
+            card.className = 'course-card' + (isConflict ? ' conflict' : '');
+            card.style.borderColor = color;
+            card.style.backgroundColor = `${color}33`;
+            card.style.color = 'var(--text-main)';
+            card.innerHTML = `
+              ${schedIdx >= 0 ? `<button class="del-card-btn" title="حذف من الجدول" onclick="removeCourseItem(${schedIdx}, ${match._idx})">×</button>` : ''}
               <div class="c-name" style="color:${color}; filter: brightness(1.2);">${match.name}</div>
               <div class="c-type">${match.type} - ${match.crn}</div>
               <div class="c-room">${match.room}</div>
-              <div class="c-inst">${match.inst}</div>
-            </div>
-          `;
-          grid.appendChild(cardCell);
+              ${match.inst ? `<div class="c-inst">${match.inst}</div>` : ''}
+              <div class="c-time"><bdi dir="rtl">${match.timeLabel}</bdi></div>
+            `;
+            cardCell.appendChild(card);
+          });
+
+          gridEl.appendChild(cardCell);
           currentHour += span;
         } else {
-          grid.appendChild(createCell('', 'cell'));
+          gridEl.appendChild(createCell('', 'cell'));
           currentHour++;
         }
       }
     });
-
-    document.getElementById('statsDisplay').innerText = `أيام الدوام: ${activeDays.size} • إجمالي المحاضرات: ${currentCourses.length}`;
   }
 
   function createCell(text, className) {
@@ -359,6 +1139,93 @@
     div.innerText = text;
     return div;
   }
+
+  // ==========================================
+  // 6. إجراءات كل جدول على حدة (نسخ الشعب / صورة / تقويم)
+  // ==========================================
+  function copyScheduleCrns(sIdx) {
+    const sched = schedulesList[sIdx];
+    if (!sched) return;
+    const text = sched.crns.filter(Boolean).join(', ');
+    navigator.clipboard.writeText(text).then(() => {
+      alert('تم نسخ أرقام الشعب بنجاح:\n' + text);
+    });
+  }
+
+  function downloadScheduleImage(sIdx) {
+    const captureGrid = document.getElementById(`grid-card-${sIdx}`);
+    if (!captureGrid) return;
+    const currentBg = getComputedStyle(document.body).getPropertyValue('--grid-bg').trim() || '#090d16';
+
+    html2canvas(captureGrid, {
+      scale: 2, 
+      backgroundColor: currentBg,
+      width: captureGrid.scrollWidth,
+      height: captureGrid.scrollHeight
+    }).then(canvas => {
+      const link = document.createElement('a');
+      link.download = `جدولي_الجامعي_${sIdx + 1}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }).catch(err => {
+      console.error(err);
+      alert("حدث خطأ أثناء تحميل الصورة.");
+    });
+  }
+
+  function exportScheduleICS(sIdx) {
+    const sched = schedulesList[sIdx];
+    if (!sched || sched.meetings.length === 0) return;
+
+    const icsDays = { 'الأحد': 'SU', 'الإثنين': 'MO', 'الثلاثاء': 'TU', 'الأربعاء': 'WE', 'الخميس': 'TH' };
+    const dayOffsets = { 'الأحد': 0, 'الإثنين': 1, 'الثلاثاء': 2, 'الأربعاء': 3, 'الخميس': 4 };
+
+    const now = new Date();
+    const diffToSunday = (7 - now.getDay()) % 7;
+    const baseSunday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToSunday);
+
+    const pad = (n) => String(n).padStart(2, '0');
+    const formatICSDate = (dateObj, hour) => {
+      return `${dateObj.getFullYear()}${pad(dateObj.getMonth() + 1)}${pad(dateObj.getDate())}T${pad(hour)}0000`;
+    };
+
+    let icsLines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Jazan University Schedule//eng.Hossam//AR',
+      'CALSCALE:GREGORIAN'
+    ];
+
+    sched.meetings.forEach((c, i) => {
+      const eventDate = new Date(baseSunday);
+      eventDate.setDate(baseSunday.getDate() + (dayOffsets[c.day] || 0));
+      const dtStart = formatICSDate(eventDate, c.start);
+      const dtEnd = formatICSDate(eventDate, c.end);
+      const byDay = icsDays[c.day] || 'SU';
+
+      icsLines.push(
+        'BEGIN:VEVENT',
+        `UID:jazan-${Date.now()}-${sIdx}-${i}@enghossam`,
+        `SUMMARY:${c.name} (${c.type})`,
+        `LOCATION:${c.room}`,
+        `DESCRIPTION:الشعبة: ${c.crn}${c.inst ? ' | المحاضر: ' + c.inst : ''}`,
+        `DTSTART:${dtStart}`,
+        `DTEND:${dtEnd}`,
+        `RRULE:FREQ=WEEKLY;COUNT=15;BYDAY=${byDay}`,
+        'END:VEVENT'
+      );
+    });
+
+    icsLines.push('END:VCALENDAR');
+
+    const blob = new Blob([icsLines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `جدولي_الجامعي_${sIdx + 1}.ics`;
+    link.click();
+  }
+
+  renderAllSchedulesFeed();
 </script>
 </body>
 </html>
